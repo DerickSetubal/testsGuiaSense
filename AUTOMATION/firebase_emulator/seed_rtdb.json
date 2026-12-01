@@ -1,0 +1,21 @@
+{
+  "dispositivos": {
+    "oculos_01": {
+      "owner_uid": "uid_teste_dono",
+      "leitores": {
+        "uid_teste_familiar": true
+      },
+      "configuracoes": {
+        "alcance_maximo": 1.0,
+        "timestamp": 1700000000000
+      },
+      "estado_dispositivo": {
+        "ultima_distancia": 0.45,
+        "vibracao_atual": "Media",
+        "alcance_maximo": 1.0,
+        "conectado": true,
+        "ultima_atualizacao": 1700000000000
+      }
+    }
+  }
+}

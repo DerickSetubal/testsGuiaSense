@@ -1,0 +1,11 @@
+# Casos de Teste de Sistemas — Integração Ponta-a-Ponta (`TC_SYS_01`)
+
+**Escopo:** Fluxo completo `Sensor VL53L0X (ESP32-C3)` ↔ `Firebase RTDB + Auth` ↔ `App Android (MonitorService + MainActivity)` ↔ `Smartwatch` ↔ `Painel Web`.
+
+| ID | Fluxo Integrado | Pré-condição | Passos | Resultado Esperado | Tipo |
+|---|---|---|---|---|---|
+| `SYS-01-01` | Telemetria atômica ESP32 → RTDB → Android & Web | Óculos, Android e Web autenticados anonimamente no mesmo projeto | Posicionar obstáculo a 0,30 m com alcance 1,00 m | ESP32 envia `updateNodeSilent` atômico (`ultima_distancia`, `vibracao_atual="Forte"`, `alcance_maximo=1.0`, `conectado=true`, `ultima_atualizacao=ServerValue`); Web e Android exibem `0,30 m` e `Forte 🔴` | Manual (E2E Hardware) + Emulador |
+| `SYS-01-02` | Configuração bidirecional Web → RTDB → ESP32 & Android | Todos online | Na Web, ajustar slider para `1,80 m` e soltar (`change`) | RTDB grava `configuracoes/usuario_id/{alcance_maximo: 1.8, timestamp}`; em ≤ 2 s ESP32 aplica `1.80 m` e passa a ecoar `alcance_maximo: 1.8` em `estado_dispositivo`; Android atualiza SeekBar para `1,80 m` | Manual (E2E Hardware) + Emulador |
+| `SYS-01-03` | Contrato de esquema e rejeição pelas Security Rules | Firebase Emulator rodando com `realtime.rules` | Testar leitura/escrita autenticada vs não autenticada e campos extras | Sem auth → `PERMISSION_DENIED`; campo `$outro` (ex: `credenciais_wifi`) → `PERMISSION_DENIED`; `alcance_maximo = 2.5` → `PERMISSION_DENIED` | Automatizado (`AUTOMATION/jest/rtdb_rules_simulator.test.js` + Emulator) |
+| `SYS-01-04` | Coexistência perigosa com site legado (`GuiaSense_N.Ediney`) | Site legado aberto apontando para mesmo RTDB | Clicar em `Perto` no site legado (`script.js`) | **Falha Sistêmica Confirmada**: site legado chama `ref('configuracoes').set({alcance_maximo: 1.00})`, destruindo `configuracoes/usuario_id` e deixando o óculos preso no último valor em RAM | Reprodução Controlada / Documentado |
+| `SYS-01-05` | Simulação Wokwi com potenciômetro (`SENSOR_SIMULADO`) | Firmware compilado com `-e wokwi` | Variar potenciômetro no GPIO0 de 0 a 4095 | Mapeia `0..2500 mm`; > 2200 mm envia `-1.0` (`Nenhuma`), < 40% envia `Forte` ao RTDB | Manual (Wokwi + PlatformIO) |

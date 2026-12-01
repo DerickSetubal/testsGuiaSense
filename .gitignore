@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+*.log
+!EVIDENCES/logs/*.log
+.firebase/
+.vscode/
+firebase-debug.log
+database-debug.log
+AUTOMATION/cypress/screenshots/
+AUTOMATION/cypress/videos/
+AUTOMATION/cpp/*.exe
+EVIDENCES/logs/*.tmp

@@ -1,0 +1,17 @@
+{
+  "name": "guiasense-testes",
+  "version": "1.0.0",
+  "description": "Repositório dedicado de QA, Testes (Alfa, Beta, Sistemas, Extremos) e Auditoria de Segurança/Firebase do ecossistema GuiaSense.",
+  "private": true,
+  "scripts": {
+    "test": "node --test AUTOMATION/jest/*.test.js",
+    "test:boundary": "node EXTREME_TESTS/boundary/boundary_test.mjs",
+    "test:concurrency": "node EXTREME_TESTS/concurrency/concurrency_sim.mjs",
+    "test:load": "node EXTREME_TESTS/load_stress/load_stress_sim.mjs",
+    "test:network": "node EXTREME_TESTS/network_failure/network_failure_sim.mjs",
+    "test:security": "node EXTREME_TESTS/security_injection/security_validation_test.mjs",
+    "test:extreme": "npm run test:boundary && npm run test:concurrency && npm run test:load && npm run test:network && npm run test:security",
+    "scan:sast": "python VULNERABILITIES/sast_scanner.py",
+    "test:cpp": "node AUTOMATION/cpp/run_cpp_tests.mjs"
+  }
+}

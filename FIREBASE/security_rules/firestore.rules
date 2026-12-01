@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// GuiaSense — Regras de Segurança do Cloud Firestore
+// O sistema atual utiliza apenas Realtime Database. Portanto, o Firestore
+// deve permanecer integralmente bloqueado (deny-all) para impedir escrita
+// não autorizada ou abuso de cota usando a apiKey pública.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Bloqueio padrão global
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Modelo recomendado caso o Firestore seja adotado na v2.0 para perfis e auditoria:
+    // match /usuarios/{userId} {
+    //   allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+    //   allow create: if request.auth != null
+    //                 && request.auth.uid == userId
+    //                 && request.resource.data.keys().hasOnly(['nome', 'criadoEm', 'deviceId'])
+    //                 && request.resource.data.nome is string
+    //                 && request.resource.data.nome.size() <= 80;
+    // }
+  }
+}

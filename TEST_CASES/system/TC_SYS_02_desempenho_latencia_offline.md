@@ -1,0 +1,9 @@
+# Casos de Teste de Sistemas — Desempenho, Latência e Recuperação Offline (`TC_SYS_02`)
+
+| ID | Categoria | Cenário | Métrica / Alvo | Procedimento | Critério de Aprovação |
+|---|---|---|---|---|---|
+| `SYS-02-01` | Latência | Tempo entre mudança no sensor e notificação no Android/Web | < 1000 ms (p95) | Disparar mudança de `1.50 m` para `0.20 m` no ESP32 e medir delta entre timestamp do envio serial e chegada no listener Web/Android | `INTERVALO_MIN_ENVIO_MS = 150 ms` + latência RTDB ≤ 850 ms; total < 1000 ms |
+| `SYS-02-02` | Desempenho / Banda | Consumo de requisições do ESP32 em regime estável | ~1 req/s (heartbeat) + até 6,6 req/s em rajada | Monitorar logs seriais por 60 s com obstáculo parado e 10 s com mão oscilando na frente do sensor | Sem obstáculo mudando: ≤ 1,5 escrita/s (`estado_dispositivo`) + 0,5 leitura/s (`configuracoes`); sem overflow de buffer SSL (`4096/1024`) |
+| `SYS-02-03` | Desastre / Offline | Desligamento abrupto do óculos (perda de energia/Wi-Fi) | Detecção offline ≤ 6 s | Desligar ESP32 enquanto `vibracao_atual = "Forte"` | Após `LIMITE_OFFLINE_MS` (5000 ms) usando `serverTimeOffset`, Web marca `"Óculos offline"` e `MonitorService` cancela notificação de alerta (`ID_NOTIF_ALERTA`) |
+| `SYS-02-04` | Desastre / Offline | Queda temporária de Wi-Fi no ESP32 com reconexão automática | Reconexão ≤ 30 s sem reboot manual | Desligar roteador por 20 s e religar (`Firebase.reconnectWiFi(true)`) | ESP32 retoma envio de heartbeat ao RTDB assim que o Wi-Fi retorna |
+| `SYS-02-05` | Sincronização / Relógio errado | Celular ou navegador com relógio local atrasado em 1 hora | Uso obrigatório de `.info/serverTimeOffset` | Alterar relógio do dispositivo cliente para -1h e receber heartbeat recente | `Date.now() + offsetServidorMs` compensa o desvio e mantém status `"ao vivo"` corretamente |

@@ -1,0 +1,67 @@
+name: GuiaSense QA, Segurança e Testes Contínuos
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  qa-and-security:
+    name: Alfa, Extremos, C++ Firmware e SAST
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repositório de testes
+        uses: actions/checkout@v4
+        with:
+          path: testsGuiaSense
+
+      - name: Checkout GuiaSense (produção)
+        uses: actions/checkout@v4
+        with:
+          repository: GuiaSense/GuiaSense
+          path: GuiaSense
+
+      - name: Checkout GuiaSense_N.Ediney (legado)
+        uses: actions/checkout@v4
+        with:
+          repository: EdineySantos/GuiaSense_N.Ediney
+          path: GuiaSense_N.Ediney
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Executar testes unitários e simulador de Security Rules
+        working-directory: testsGuiaSense
+        env:
+          GUIASENSE_REPO: ${{ github.workspace }}/GuiaSense
+          GUIASENSE_LEGACY_REPO: ${{ github.workspace }}/GuiaSense_N.Ediney
+        run: npm test
+
+      - name: Executar testes extremos (Boundary, Concorrência, Carga, Rede, Validação)
+        working-directory: testsGuiaSense
+        env:
+          GUIASENSE_REPO: ${{ github.workspace }}/GuiaSense
+        run: npm run test:extreme
+
+      - name: Compilar e executar testes C++ do firmware (alerta.h)
+        working-directory: testsGuiaSense
+        env:
+          GUIASENSE_REPO: ${{ github.workspace }}/GuiaSense
+        run: npm run test:cpp
+
+      - name: Executar varredura SAST nos dois repositórios originais
+        working-directory: testsGuiaSense
+        env:
+          GUIASENSE_REPO: ${{ github.workspace }}/GuiaSense
+          GUIASENSE_LEGACY_REPO: ${{ github.workspace }}/GuiaSense_N.Ediney
+        run: npm run scan:sast
